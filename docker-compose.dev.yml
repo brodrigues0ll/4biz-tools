@@ -28,6 +28,18 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  cron-bots:
+    build:
+      context: .
+      dockerfile: Dockerfile.cron-bots
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/create-ticket
+      - TZ=America/Sao_Paulo
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
   mongo:
     image: mongo:4.4.5
     ports:

@@ -48,6 +48,12 @@ const NAV = [
     ),
   },
   {
+    href: "/bots",
+    label: "Bots",
+    permKey: "agendamentos",
+    icon: <img src="/robot.svg" className="w-4 h-4 invert opacity-60" alt="" />,
+  },
+  {
     href: "/notifications",
     label: "Notificações",
     permKey: "agendamentos",
