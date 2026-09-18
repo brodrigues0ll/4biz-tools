@@ -27,6 +27,7 @@ export async function POST(request) {
       intervaloMin:    body.intervaloMin || 5,
       filaOrigemId:    body.filaOrigemId ?? 2,
       unidade:         body.unidade || null,
+      modo:            body.modo || "delegacao",
       apenasMonitorar: body.apenasMonitorar ?? false,
       filaDestinoId:   body.filaDestinoId ?? null,
       nomeFilaDestino: body.nomeFilaDestino || "",

@@ -35,7 +35,7 @@ export async function PATCH(request, { params }) {
 
     const fields = [
       "nome", "intervaloMin", "filaOrigemId", "unidade",
-      "apenasMonitorar", "filaDestinoId", "nomeFilaDestino", "tecnico",
+      "modo", "apenasMonitorar", "filaDestinoId", "nomeFilaDestino", "tecnico",
     ];
     for (const f of fields) {
       if (body[f] !== undefined) bot[f] = body[f];

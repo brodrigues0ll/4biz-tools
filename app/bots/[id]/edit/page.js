@@ -108,6 +108,7 @@ export default function EditBotPage() {
   const [intervaloUnidade, setIntervaloUnidade] = useState("minutos");
   const [filaOrigemId, setFilaOrigemId]         = useState(2);
   const [botUnidade, setBotUnidade]     = useState(null);
+  const [modo, setModo]                 = useState("delegacao");
   const [apenasMonitorar, setApenasMonitorar] = useState(false);
   const [selectedGroup, setSelectedGroup]     = useState(null);
   const [selectedTecnico, setSelectedTecnico] = useState(null);
@@ -133,6 +134,7 @@ export default function EditBotPage() {
         else { setIntervaloValor(min); setIntervaloUnidade("minutos"); }
         setFilaOrigemId(bot.filaOrigemId ?? 2);
         setAtivo(bot.ativo ?? true);
+        setModo(bot.modo || (bot.apenasMonitorar ? "monitoramento" : "delegacao"));
         setApenasMonitorar(bot.apenasMonitorar ?? false);
 
         if (bot.unidade) {
@@ -180,7 +182,7 @@ export default function EditBotPage() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nome, intervaloMin, filaOrigemId, ativo, apenasMonitorar,
+          nome, intervaloMin, filaOrigemId, ativo, modo, apenasMonitorar: modo === "monitoramento",
           unidade: botUnidade ? { id: botUnidade.id, nome: botUnidade.nome, sigla: botUnidade.sigla || "" } : null,
           filaDestinoId:   selectedGroup ? Number(selectedGroup.id) : null,
           nomeFilaDestino: selectedGroup?.nome || "",
@@ -323,20 +325,22 @@ export default function EditBotPage() {
 
           <div className="space-y-4">
 
-            {/* Modo monitoramento */}
-            <label className="flex items-start gap-3 cursor-pointer select-none bg-gray-800 rounded-lg px-3 py-2.5 border border-gray-700">
-              <div className="mt-0.5">
-                <input type="checkbox" checked={apenasMonitorar} onChange={(e) => setApenasMonitorar(e.target.checked)}
-                  className="w-3.5 h-3.5 accent-yellow-500 cursor-pointer" />
-              </div>
-              <div>
-                <span className="text-xs font-medium text-gray-200 block">Apenas monitorar</span>
-                <span className="text-xs text-gray-500">O bot registra no log os chamados encontrados mas não faz delegação nem interage com os chamados.</span>
-              </div>
-            </label>
-
-            {/* Fila de destino */}
+            {/* Modo */}
             <div>
+              <span className="text-xs text-gray-400 mb-1 block">Modo de operação</span>
+              <select value={modo} onChange={(e) => setModo(e.target.value)}
+                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500">
+                <option value="delegacao">Delegação — delega chamados sem responsável ao técnico configurado</option>
+                <option value="suspensao">Suspensão — suspende chamados próximos do vencimento</option>
+                <option value="monitoramento">Monitoramento — apenas registra no log, sem ação</option>
+              </select>
+              {modo === "suspensao" && (
+                <p className="text-xs text-yellow-600 mt-1">Modo suspensão: endpoint de suspensão pendente de validação com a API 4Biz.</p>
+              )}
+            </div>
+
+            {/* Fila de destino — oculta no modo suspensão */}
+            <div className={modo === "suspensao" ? "hidden" : ""}>
               <span className="text-xs text-gray-400 mb-1 block">Fila de Destino</span>
               <div className="relative">
                 <input type="text" value={grp.query}
@@ -370,8 +374,8 @@ export default function EditBotPage() {
               )}
             </div>
 
-            {/* Técnico */}
-            <div>
+            {/* Técnico — oculto no modo suspensão */}
+            <div className={modo === "suspensao" ? "hidden" : ""}>
               <div className="flex items-center justify-between mb-1">
                 <span className="text-xs text-gray-400">Técnico Responsável</span>
                 <label className="flex items-center gap-1.5 cursor-pointer select-none">
