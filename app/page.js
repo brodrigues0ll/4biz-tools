@@ -301,12 +301,13 @@ export default function Home() {
   const [templateError, setTemplateError] = useState("");
   const [descricao, setDescricao]   = useState("");
 
-  const [selectedSolicitante, setSelectedSolicitante] = useState(null);
-  const [selectedActivity, setSelectedActivity]       = useState(null);
-  const [selectedUnidade, setSelectedUnidade]         = useState(null);
-  const [selectedKnowledges, setSelectedKnowledges]   = useState([]);
-  const [selectedTecnico, setSelectedTecnico]         = useState(null);
-  const [selectedGroup, setSelectedGroup]             = useState(null);
+  const [selectedSolicitante, setSelectedSolicitante]           = useState(null);
+  const [selectedActivity, setSelectedActivity]                 = useState(null);
+  const [selectedUnidade, setSelectedUnidade]                   = useState(null);
+  const [selectedUnidadeSolicitante, setSelectedUnidadeSolicitante] = useState(null);
+  const [selectedKnowledges, setSelectedKnowledges]             = useState([]);
+  const [selectedTecnico, setSelectedTecnico]                   = useState(null);
+  const [selectedGroup, setSelectedGroup]                       = useState(null);
 
   const [results, setResults]   = useState([]);
   const [running, setRunning]   = useState(false);
@@ -321,20 +322,22 @@ export default function Home() {
   const abortRef    = useRef(null);
   const saveTimerRef = useRef(null);
 
-  const sol  = useSolicitanteSearch(session, authToken);
-  const act  = useSearch(session, authToken, "search-activity",
+  const sol     = useSolicitanteSearch(session, authToken);
+  const act     = useSearch(session, authToken, "search-activity",
     selectedSolicitante ? { idEmployee: selectedSolicitante.idEmpregado } : {});
-  const unid = useSearch(session, authToken, "search-unidade");
-  const know = useSearch(session, authToken, "search-knowledge");
-  const tec  = useTecnicoSearch(session, authToken);
-  const grp  = useGroupSearch(session, authToken);
+  const unid    = useSearch(session, authToken, "search-unidade");
+  const unidSol = useSearch(session, authToken, "search-unidade");
+  const know    = useSearch(session, authToken, "search-knowledge");
+  const tec     = useTecnicoSearch(session, authToken);
+  const grp     = useGroupSearch(session, authToken);
 
-  const solRef  = useRef(null);
-  const actRef  = useRef(null);
-  const unidRef = useRef(null);
-  const knowRef = useRef(null);
-  const tecRef  = useRef(null);
-  const grpRef  = useRef(null);
+  const solRef     = useRef(null);
+  const actRef     = useRef(null);
+  const unidRef    = useRef(null);
+  const unidSolRef = useRef(null);
+  const knowRef    = useRef(null);
+  const tecRef     = useRef(null);
+  const grpRef     = useRef(null);
 
   // ── Carrega do IndexedDB na montagem ────────────────────────────────────────
   useEffect(() => {
@@ -356,6 +359,10 @@ export default function Home() {
         if (saved.selectedUnidade) {
           setSelectedUnidade(saved.selectedUnidade);
           unid.setQuery(saved.selectedUnidade.nome);
+        }
+        if (saved.selectedUnidadeSolicitante) {
+          setSelectedUnidadeSolicitante(saved.selectedUnidadeSolicitante);
+          unidSol.setQuery(saved.selectedUnidadeSolicitante.nome);
         }
         if (saved.selectedKnowledges) setSelectedKnowledges(saved.selectedKnowledges);
         if (saved.selectedTecnico) {
@@ -379,13 +386,13 @@ export default function Home() {
       idbSave({
         templateStr, patrimoniosText, descricao,
         selectedSolicitante, selectedActivity, selectedUnidade,
-        selectedKnowledges, selectedTecnico, selectedGroup,
+        selectedUnidadeSolicitante, selectedKnowledges, selectedTecnico, selectedGroup,
       });
     }, 800);
   }, [
     templateStr, patrimoniosText, descricao,
     selectedSolicitante, selectedActivity, selectedUnidade,
-    selectedKnowledges, selectedTecnico, selectedGroup,
+    selectedUnidadeSolicitante, selectedKnowledges, selectedTecnico, selectedGroup,
     idbReady,
   ]);
 
@@ -394,8 +401,9 @@ export default function Home() {
     function handler(e) {
       if (solRef.current  && !solRef.current.contains(e.target))  sol.setOpen(false);
       if (actRef.current  && !actRef.current.contains(e.target))  act.setOpen(false);
-      if (unidRef.current && !unidRef.current.contains(e.target)) unid.setOpen(false);
-      if (knowRef.current && !knowRef.current.contains(e.target)) know.setOpen(false);
+      if (unidRef.current    && !unidRef.current.contains(e.target))    unid.setOpen(false);
+      if (unidSolRef.current && !unidSolRef.current.contains(e.target)) unidSol.setOpen(false);
+      if (knowRef.current    && !knowRef.current.contains(e.target))    know.setOpen(false);
       if (tecRef.current  && !tecRef.current.contains(e.target))  tec.setOpen(false);
       if (grpRef.current  && !grpRef.current.contains(e.target))  grp.setOpen(false);
     }
@@ -430,7 +438,13 @@ export default function Home() {
         body: JSON.stringify({ session, authToken, action: "requester-info", idSolicitante: person.idEmpregado }),
       });
       const json = await res.json();
-      if (res.ok && json.idUnidade) { patch.idUnidade = json.idUnidade; patch.unidade = json.unidade; }
+      if (res.ok && json.idUnidade) {
+        patch.idUnidade = json.idUnidade;
+        patch.unidade   = json.unidade;
+        const u = { id: json.idUnidade, nome: json.unidade, sigla: "" };
+        setSelectedUnidadeSolicitante(u);
+        unidSol.setQuery(json.unidade || "");
+      }
     } catch { /* silencia */ }
     patchTemplate(patch);
   }
@@ -442,6 +456,14 @@ export default function Home() {
     const parts = (item.nomeComHierarquia || "").split(" > ");
     const nomeServico = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
     patchTemplate({ idServico: item.idAtividade, idServicoNegocioTecnico: item.idServico, nomeServico, nomeAtividade: item.nomeComHierarquia || item.nome });
+  }
+
+  function selectUnidadeSolicitante(unit) {
+    setSelectedUnidadeSolicitante(unit);
+    unidSol.setQuery(unit.nome);
+    unidSol.setOpen(false);
+    patchTemplate({ idUnidade: unit.id, unidade: unit.nome });
+    setTemplateError("");
   }
 
   function selectUnidade(unit) {
@@ -717,6 +739,42 @@ export default function Home() {
                   )}
                 </div>
 
+                {/* Unidade do Solicitante */}
+                <div>
+                  <span className="text-xs text-gray-400 mb-1 block">Unidade do Solicitante</span>
+                  <div ref={unidSolRef} className="relative">
+                    <div className="relative">
+                      <input type="text" value={unidSol.query}
+                        onChange={(e) => unidSol.search(e.target.value)}
+                        onFocus={() => unidSol.items.length > 0 && unidSol.setOpen(true)}
+                        placeholder={noAuth ? "Configure a autenticação" : "Buscar unidade…"}
+                        disabled={noAuth}
+                        className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500 disabled:opacity-40"
+                      />
+                      {unidSol.loading && <span className="absolute right-3 top-1.5 text-gray-500 text-xs">…</span>}
+                    </div>
+                    {unidSol.open && unidSol.items.length > 0 && (
+                      <div className="absolute z-50 w-full mt-1 bg-gray-800 border border-gray-700 rounded-lg shadow-xl max-h-56 overflow-y-auto">
+                        {unidSol.items.map((u) => (
+                          <button key={u.id} type="button"
+                            onMouseDown={() => selectUnidadeSolicitante(u)}
+                            className="w-full text-left px-3 py-2 hover:bg-gray-700 border-b border-gray-700/50 last:border-0">
+                            <div className="text-xs text-white">{u.nome}</div>
+                            {u.sigla && <div className="text-xs text-gray-400">{u.sigla}</div>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  {selectedUnidadeSolicitante && (
+                    <div className="mt-1.5 flex items-center gap-2 bg-blue-950/50 border border-blue-800/50 rounded-lg px-3 py-1.5">
+                      <div className="flex-1 min-w-0 text-xs text-blue-200 truncate">{selectedUnidadeSolicitante.nome}</div>
+                      <button type="button" onClick={() => { setSelectedUnidadeSolicitante(null); unidSol.setQuery(""); patchTemplate({ idUnidade: null, unidade: "" }); }}
+                        className="text-blue-500 hover:text-blue-300 text-xs shrink-0">limpar</button>
+                    </div>
+                  )}
+                </div>
+
                 {/* Atividade */}
                 <div>
                   <span className="text-xs text-gray-400 mb-1 block">Atividade</span>
@@ -816,19 +874,17 @@ export default function Home() {
                       )}
                     </div>
                   </div>
-                  {selectedGroup ? (
+                  {selectedGroup && (
                     <div className="mt-1.5 flex items-center gap-2 bg-blue-950/50 border border-blue-800/50 rounded-lg px-3 py-1.5">
                       <div className="flex-1 min-w-0 text-xs text-blue-200 truncate">{selectedGroup.nome}</div>
                       <button type="button" onClick={() => { setSelectedGroup(null); grp.setQuery(""); patchTemplate({ idGrupoAtual: 2, nomeGrupoAtual: null }); }}
                         className="text-blue-500 hover:text-blue-300 text-xs shrink-0">limpar</button>
                     </div>
-                  ) : (
-                    <p className="text-xs text-gray-600 mt-1">Se não selecionada, usa o Helpdesk (padrão).</p>
                   )}
                 </div>
 
                 {/* Técnico Responsável */}
-                <div className="sm:col-span-2">
+                <div>
                   <span className="text-xs text-gray-400 mb-1 block">
                     Técnico Responsável <span className="text-gray-600">(opcional)</span>
                   </span>
@@ -867,6 +923,8 @@ export default function Home() {
                     </div>
                   )}
                 </div>
+
+                <p className="text-xs text-gray-600 mt-1">Se não selecionada, usa o Helpdesk (padrão).</p>
 
               </div>
             </section>

@@ -16,13 +16,45 @@ export default function BotsPage() {
   const [bots, setBots]       = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [showConfig, setShowConfig]     = useState(false);
-  const [cfgSession, setCfgSession]     = useState("");
-  const [cfgToken, setCfgToken]         = useState("");
+  const [showConfig, setShowConfig]       = useState(false);
+  const [cfgSession, setCfgSession]       = useState("");
+  const [cfgToken, setCfgToken]           = useState("");
   const [cfgConfigured, setCfgConfigured] = useState(false);
-  const [cfgSaving, setCfgSaving]       = useState(false);
-  const [cfgShowSess, setCfgShowSess]   = useState(false);
-  const [cfgShowTok, setCfgShowTok]     = useState(false);
+  const [cfgSaving, setCfgSaving]         = useState(false);
+  const [cfgShowSess, setCfgShowSess]     = useState(false);
+  const [cfgShowTok, setCfgShowTok]       = useState(false);
+
+  // leitura global
+  const [leituraValor, setLeituraValor]     = useState(60);
+  const [leituraUnidade, setLeituraUnidade] = useState("segundos");
+  const [snapshotValor, setSnapshotValor]   = useState(5);
+  const [snapshotUnidade, setSnapshotUnidade] = useState("minutos");
+
+  function msToValorUnidade(ms, preferMinutes = false) {
+    const sec = ms / 1000;
+    if (preferMinutes || sec >= 60) return { valor: Math.round(sec / 60), unidade: "minutos" };
+    return { valor: Math.round(sec), unidade: "segundos" };
+  }
+
+  function valorUnidadeToMs(valor, unidade) {
+    return unidade === "minutos" ? valor * 60 * 1000 : valor * 1000;
+  }
+
+  function openConfig() {
+    fetch("/api/scheduler-config")
+      .then((r) => r.json())
+      .then((d) => {
+        setCfgConfigured(d.configured ?? false);
+        const l = msToValorUnidade(d.intervaloLeituraMs ?? 60000);
+        setLeituraValor(l.valor);
+        setLeituraUnidade(l.unidade);
+        const s = msToValorUnidade(d.maxSnapshotAgeMs ?? 300000, true);
+        setSnapshotValor(s.valor);
+        setSnapshotUnidade(s.unidade);
+      })
+      .catch(() => {});
+    setShowConfig(true);
+  }
 
   useEffect(() => {
     fetchBots();
@@ -46,13 +78,20 @@ export default function BotsPage() {
     e.preventDefault();
     setCfgSaving(true);
     try {
+      const body = {
+        intervaloLeituraMs: valorUnidadeToMs(leituraValor, leituraUnidade),
+        maxSnapshotAgeMs:   valorUnidadeToMs(snapshotValor, snapshotUnidade),
+      };
+      if (cfgSession)   body.session   = cfgSession;
+      if (cfgToken)     body.authToken = cfgToken;
+
       const res = await fetch("/api/scheduler-config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session: cfgSession, authToken: cfgToken }),
+        body: JSON.stringify(body),
       });
       if (res.ok) {
-        setCfgConfigured(!!(cfgSession && cfgToken));
+        if (cfgSession && cfgToken) setCfgConfigured(true);
         setCfgSession("");
         setCfgToken("");
         setShowConfig(false);
@@ -122,8 +161,45 @@ export default function BotsPage() {
                   </button>
                 </div>
               </div>
+              {/* Leitura global */}
+              <div className="border-t border-gray-800 pt-4 mt-1">
+                <p className="text-xs font-semibold text-gray-300 mb-3">Leitura Global de Chamados</p>
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-xs text-gray-400 mb-1 block">Intervalo de leitura da API</label>
+                    <div className="flex gap-2">
+                      <input type="number" min={1} value={leituraValor}
+                        onChange={(e) => setLeituraValor(Number(e.target.value))}
+                        className="flex-1 min-w-0 bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500"
+                      />
+                      <select value={leituraUnidade} onChange={(e) => setLeituraUnidade(e.target.value)}
+                        className="w-28 bg-gray-800 border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500">
+                        <option value="segundos">segundos</option>
+                        <option value="minutos">minutos</option>
+                      </select>
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">Com que frequência buscar chamados no 4Biz.</p>
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-400 mb-1 block">Validade máxima do snapshot</label>
+                    <div className="flex gap-2">
+                      <input type="number" min={1} value={snapshotValor}
+                        onChange={(e) => setSnapshotValor(Number(e.target.value))}
+                        className="flex-1 min-w-0 bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500"
+                      />
+                      <select value={snapshotUnidade} onChange={(e) => setSnapshotUnidade(e.target.value)}
+                        className="w-28 bg-gray-800 border border-gray-700 rounded-lg px-2 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500">
+                        <option value="segundos">segundos</option>
+                        <option value="minutos">minutos</option>
+                      </select>
+                    </div>
+                    <p className="text-xs text-gray-600 mt-1">Bots não executam se o snapshot for mais antigo que isso.</p>
+                  </div>
+                </div>
+              </div>
+
               <div className="flex gap-3 pt-1">
-                <button type="submit" disabled={cfgSaving || !cfgSession || !cfgToken}
+                <button type="submit" disabled={cfgSaving}
                   className="flex-1 py-2 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 disabled:text-gray-500 text-white text-xs font-semibold rounded-lg transition-colors">
                   {cfgSaving ? "Salvando…" : "Salvar"}
                 </button>
@@ -142,7 +218,7 @@ export default function BotsPage() {
         <h1 className="font-semibold text-white text-sm sm:text-base">Bots</h1>
 
         <button
-          onClick={() => setShowConfig(true)}
+          onClick={openConfig}
           title="Configurar credenciais do cron"
           className={`p-1.5 rounded-lg border transition-colors ${
             cfgConfigured
