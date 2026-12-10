@@ -7,6 +7,7 @@ export const PERM_LABELS = [
   { section: "abertura",             key: "verAvancado",         label: "Abrir Chamados — ver aba Avançado" },
   { section: "abertura",             key: "criacaoEmLote",       label: "Abrir Chamados — criação em lote (lista de patrimônios)" },
   { section: "encerramento",         key: "acessar",             label: "Encerrar Chamados — acessar a página" },
+  { section: "reativacao",           key: "acessar",             label: "Reativar Chamados — acessar a página" },
   { section: "templateEncerramento", key: "acessar",             label: "Templates — acessar a página" },
   { section: "templateEncerramento", key: "editar",              label: "Templates — criar / editar / excluir" },
   { section: "agendamentos",         key: "acessar",             label: "Agendamentos — acessar a página" },
@@ -20,6 +21,7 @@ export function emptyPermissoes() {
   return {
     abertura:             { acessar: false, verAvancado: false, criacaoEmLote: false },
     encerramento:         { acessar: false },
+    reativacao:           { acessar: false },
     templateEncerramento: { acessar: false, editar: false },
     agendamentos:         { acessar: false, editar: false, verTodos: false },
     configuracoes:        { acessar: true, backupRestauracao: false, gerenciarPermissoes: false },

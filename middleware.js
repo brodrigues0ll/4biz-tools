@@ -27,6 +27,8 @@ export default auth((req) => {
 
       if (pathname === "/close" && !perms.encerramento?.acessar) return redirect("/settings/authentication");
 
+      if (pathname === "/reactivate" && !perms.reativacao?.acessar) return redirect("/settings/authentication");
+
       if (pathname.startsWith("/templates") && !perms.templateEncerramento?.acessar)
         return redirect("/settings/authentication");
 

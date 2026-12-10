@@ -46,6 +46,7 @@ function defaultPermissions() {
   return {
     abertura:             { acessar: false, verAvancado: false, criacaoEmLote: false },
     encerramento:         { acessar: false },
+    reativacao:           { acessar: false },
     templateEncerramento: { acessar: false, editar: false },
     agendamentos:         { acessar: false, editar: false, verTodos: false },
     configuracoes:        { acessar: true, backupRestauracao: false, gerenciarPermissoes: false },
@@ -56,6 +57,7 @@ function allPermissions() {
   return {
     abertura:             { acessar: true, verAvancado: true, criacaoEmLote: true },
     encerramento:         { acessar: true },
+    reativacao:           { acessar: true },
     templateEncerramento: { acessar: true, editar: true },
     agendamentos:         { acessar: true, editar: true, verTodos: true },
     configuracoes:        { acessar: true, backupRestauracao: true, gerenciarPermissoes: true },
