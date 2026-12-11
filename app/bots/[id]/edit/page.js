@@ -4,6 +4,20 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { idbLoad } from "@/lib/idb";
 
+// Opções do dropdown "Justificativa" do modal de suspensão do 4Biz
+const JUSTIFICATIVA_OPTIONS = [
+  { value: "1",  label: "Default" },
+  { value: "4",  label: "Aguardando Expediente Local" },
+  { value: "5",  label: "Aguardando Fornecedor/Terceiro" },
+  { value: "6",  label: "Aguardando informação do Solicitante" },
+  { value: "7",  label: "Aguardando Interno (Central de Serviços)" },
+  { value: "8",  label: "Aguardando Interno (NAV BRASIL)" },
+  { value: "10", label: "Aguardando Validação" },
+  { value: "11", label: "Atividade Agendada" },
+  { value: "13", label: "Outros | Não Categorizado" },
+  { value: "12", label: "Usuário Indisponível | Não Localizado" },
+];
+
 function useGroupSearch(session, authToken) {
   const [allGroups, setAllGroups] = useState([]);
   const [loading, setLoading]     = useState(false);
@@ -113,6 +127,10 @@ export default function EditBotPage() {
   const [selectedGroup, setSelectedGroup]     = useState(null);
   const [selectedTecnico, setSelectedTecnico] = useState(null);
   const [tecnicoUsarId, setTecnicoUsarId]     = useState(false);
+  const [idJustificativa, setIdJustificativa] = useState("");
+  const [complementoJustificativa, setComplementoJustificativa] = useState(
+    "Suspensão automática — SLA próximo do vencimento. Chamado #{{ticketId}}.",
+  );
   const [ativo, setAtivo]               = useState(true);
 
   const [saving, setSaving]       = useState(false);
@@ -153,6 +171,11 @@ export default function EditBotPage() {
           tec.setQuery(bot.tecnico.nome);
         }
 
+        if (bot.justificativa) {
+          if (bot.justificativa.idJustificativa != null) setIdJustificativa(String(bot.justificativa.idJustificativa));
+          if (bot.justificativa.complemento) setComplementoJustificativa(bot.justificativa.complemento);
+        }
+
         setLoaded(true);
       })
       .catch(() => setLoaded(true));
@@ -175,6 +198,7 @@ export default function EditBotPage() {
     setFormError("");
     const intervaloMin = intervaloUnidade === "minutos" ? intervaloValor : intervaloValor / 60;
     if (intervaloMin <= 0) return setFormError("Intervalo deve ser maior que zero.");
+    if (modo === "suspensao" && !idJustificativa) return setFormError("Informe o ID da justificativa de suspensão.");
 
     setSaving(true);
     try {
@@ -188,6 +212,9 @@ export default function EditBotPage() {
           nomeFilaDestino: selectedGroup?.nome || "",
           tecnico: selectedTecnico
             ? { id: selectedTecnico.idEmpregado, nome: selectedTecnico.nome, email: selectedTecnico.email || "", usarId: tecnicoUsarId }
+            : null,
+          justificativa: modo === "suspensao"
+            ? { idJustificativa: Number(idJustificativa), complemento: complementoJustificativa }
             : null,
         }),
       });
@@ -334,10 +361,32 @@ export default function EditBotPage() {
                 <option value="suspensao">Suspensão — suspende chamados próximos do vencimento</option>
                 <option value="monitoramento">Monitoramento — apenas registra no log, sem ação</option>
               </select>
-              {modo === "suspensao" && (
-                <p className="text-xs text-yellow-600 mt-1">Modo suspensão: endpoint de suspensão pendente de validação com a API 4Biz.</p>
-              )}
             </div>
+
+            {/* Justificativa de suspensão — visível apenas no modo suspensão */}
+            {modo === "suspensao" && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="block">
+                  <span className="text-xs text-gray-400 mb-1 block">Justificativa <span className="text-red-500">*</span></span>
+                  <select value={idJustificativa}
+                    onChange={(e) => setIdJustificativa(e.target.value)}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500">
+                    <option value="">--- Selecione ---</option>
+                    {JUSTIFICATIVA_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="text-xs text-gray-400 mb-1 block">Complemento da Justificativa</span>
+                  <textarea value={complementoJustificativa}
+                    onChange={(e) => setComplementoJustificativa(e.target.value)}
+                    rows={2}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500 resize-y" />
+                  <p className="text-xs text-gray-600 mt-1">Use <code>{"{{ticketId}}"}</code> para inserir o número do chamado.</p>
+                </label>
+              </div>
+            )}
 
             {/* Fila de destino — oculta no modo suspensão */}
             <div className={modo === "suspensao" ? "hidden" : ""}>

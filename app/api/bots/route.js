@@ -32,6 +32,7 @@ export async function POST(request) {
       filaDestinoId:   body.filaDestinoId ?? null,
       nomeFilaDestino: body.nomeFilaDestino || "",
       tecnico:         body.tecnico || null,
+      justificativa:   body.justificativa || null,
       proximaExecucao: new Date(now.getTime() + (body.intervaloMin || 5) * 60 * 1000),
     });
     return Response.json(bot, { status: 201 });
