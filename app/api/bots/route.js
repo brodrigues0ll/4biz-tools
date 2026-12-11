@@ -33,6 +33,7 @@ export async function POST(request) {
       nomeFilaDestino: body.nomeFilaDestino || "",
       tecnico:         body.tecnico || null,
       justificativa:   body.justificativa || null,
+      carenciaReativacaoMin: body.carenciaReativacaoMin ?? 30,
       proximaExecucao: new Date(now.getTime() + (body.intervaloMin || 5) * 60 * 1000),
     });
     return Response.json(bot, { status: 201 });

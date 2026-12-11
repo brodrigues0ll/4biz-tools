@@ -131,6 +131,7 @@ export default function EditBotPage() {
   const [complementoJustificativa, setComplementoJustificativa] = useState(
     "Suspensão automática — SLA próximo do vencimento. Chamado #{{ticketId}}.",
   );
+  const [carenciaReativacaoMin, setCarenciaReativacaoMin] = useState(30);
   const [ativo, setAtivo]               = useState(true);
 
   const [saving, setSaving]       = useState(false);
@@ -175,6 +176,7 @@ export default function EditBotPage() {
           if (bot.justificativa.idJustificativa != null) setIdJustificativa(String(bot.justificativa.idJustificativa));
           if (bot.justificativa.complemento) setComplementoJustificativa(bot.justificativa.complemento);
         }
+        if (bot.carenciaReativacaoMin != null) setCarenciaReativacaoMin(bot.carenciaReativacaoMin);
 
         setLoaded(true);
       })
@@ -216,6 +218,7 @@ export default function EditBotPage() {
           justificativa: modo === "suspensao"
             ? { idJustificativa: Number(idJustificativa), complemento: complementoJustificativa }
             : null,
+          carenciaReativacaoMin: modo === "suspensao" ? Number(carenciaReativacaoMin) || 0 : undefined,
         }),
       });
       const data = await res.json();
@@ -384,6 +387,13 @@ export default function EditBotPage() {
                     rows={2}
                     className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500 resize-y" />
                   <p className="text-xs text-gray-600 mt-1">Use <code>{"{{ticketId}}"}</code> para inserir o número do chamado.</p>
+                </label>
+                <label className="block">
+                  <span className="text-xs text-gray-400 mb-1 block">Carência pós-reativação (min)</span>
+                  <input type="number" min={0} value={carenciaReativacaoMin}
+                    onChange={(e) => setCarenciaReativacaoMin(e.target.value)}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500" />
+                  <p className="text-xs text-gray-600 mt-1">Se o chamado foi reativado há menos tempo que isso, o bot não suspende de novo (0 desativa a carência).</p>
                 </label>
               </div>
             )}

@@ -133,6 +133,7 @@ export default function NewBotPage() {
   const [complementoJustificativa, setComplementoJustificativa] = useState(
     "Suspensão automática — SLA próximo do vencimento. Chamado #{{ticketId}}.",
   );
+  const [carenciaReativacaoMin, setCarenciaReativacaoMin] = useState(30);
 
   const [saving, setSaving]       = useState(false);
   const [formError, setFormError] = useState("");
@@ -163,6 +164,7 @@ export default function NewBotPage() {
         if (saved.tecnicoUsarId !== undefined)    setTecnicoUsarId(saved.tecnicoUsarId);
         if (saved.idJustificativa !== undefined)  setIdJustificativa(saved.idJustificativa);
         if (saved.complementoJustificativa !== undefined) setComplementoJustificativa(saved.complementoJustificativa);
+        if (saved.carenciaReativacaoMin !== undefined) setCarenciaReativacaoMin(saved.carenciaReativacaoMin);
         if (saved.botUnidade) {
           setBotUnidade(saved.botUnidade);
           botUnid.setQuery(saved.botUnidade.nome);
@@ -186,11 +188,11 @@ export default function NewBotPage() {
     idbSave({
       nome, intervaloValor, intervaloUnidade, filaOrigemId,
       botUnidade, modo, apenasMonitorar, selectedGroup, selectedTecnico, tecnicoUsarId,
-      idJustificativa, complementoJustificativa,
+      idJustificativa, complementoJustificativa, carenciaReativacaoMin,
     }, IDB_FORM_KEY);
   }, [formRestored, nome, intervaloValor, intervaloUnidade, filaOrigemId,
       botUnidade, modo, apenasMonitorar, selectedGroup, selectedTecnico, tecnicoUsarId,
-      idJustificativa, complementoJustificativa]);
+      idJustificativa, complementoJustificativa, carenciaReativacaoMin]);
 
   function selectGroup(g) {
     setSelectedGroup(g);
@@ -250,6 +252,7 @@ export default function NewBotPage() {
           justificativa: modo === "suspensao"
             ? { idJustificativa: Number(idJustificativa), complemento: complementoJustificativa }
             : null,
+          carenciaReativacaoMin: modo === "suspensao" ? Number(carenciaReativacaoMin) || 0 : undefined,
         }),
       });
       const data = await res.json();
@@ -406,6 +409,13 @@ export default function NewBotPage() {
                     rows={2}
                     className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500 resize-y" />
                   <p className="text-xs text-gray-600 mt-1">Use <code>{"{{ticketId}}"}</code> para inserir o número do chamado.</p>
+                </label>
+                <label className="block">
+                  <span className="text-xs text-gray-400 mb-1 block">Carência pós-reativação (min)</span>
+                  <input type="number" min={0} value={carenciaReativacaoMin}
+                    onChange={(e) => setCarenciaReativacaoMin(e.target.value)}
+                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-100 focus:outline-none focus:border-blue-500" />
+                  <p className="text-xs text-gray-600 mt-1">Se o chamado foi reativado há menos tempo que isso, o bot não suspende de novo (0 desativa a carência).</p>
                 </label>
               </div>
             )}
