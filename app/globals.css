@@ -1,1 +1,114 @@
 @import "tailwindcss";
+
+/* ── auto4biz — paleta de marca (violeta/âmbar) ──────────────────────────── */
+@theme {
+  --color-blue-300: #c4b0ff;
+  --color-blue-400: #a98bff;
+  --color-blue-500: #8052ff;
+  --color-blue-600: #7041f0;
+  --color-blue-700: #5a30c8;
+  --color-blue-800: #3d2190;
+  --color-blue-900: #25155a;
+
+  --color-gray-50: #f7f6fb;
+  --color-gray-100: #ecebf3;
+  --color-gray-200: #d4d3e0;
+  --color-gray-300: #b2b1c4;
+  --color-gray-400: #8d8ca3;
+  --color-gray-500: #6c6b82;
+  --color-gray-600: #4a4960;
+  --color-gray-700: #2f2e42;
+  --color-gray-800: #1e1d2c;
+  --color-gray-900: #121119;
+  --color-gray-950: #09080d;
+}
+
+/* ── auto4biz — overlay visual das páginas internas (ported de files/rework/css/app.css) ── */
+body { -webkit-font-smoothing: antialiased; background: #070709; }
+::selection { background: #8052ff; color: #fff; }
+section.bg-gray-900, .bg-gray-900.rounded-xl, .bg-gray-900.rounded-2xl {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 12px 32px -20px rgba(0, 0, 0, .8);
+}
+aside a.border-blue-600\/30 {
+  background: linear-gradient(90deg, rgba(128, 82, 255, .28), rgba(255, 184, 41, .08)) !important;
+  border-color: rgba(128, 82, 255, .45) !important;
+  color: #d9ccff !important;
+}
+button.bg-blue-600, button.bg-blue-700 { background: linear-gradient(110deg, #8052ff, #6a3df0) !important; }
+button.bg-blue-600:hover { filter: brightness(1.12); }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(128, 82, 255, .25); }
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: #8052ff; }
+table tbody tr:hover { background: rgba(128, 82, 255, .06); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #2a2a36; border-radius: 99px; }
+main > div > div:first-child { backdrop-filter: blur(6px); }
+
+/* layout */
+.page-bar {
+  position: sticky; top: 0; z-index: 30;
+  background: rgba(9, 8, 13, .82); backdrop-filter: blur(10px);
+  padding-top: .9rem !important; padding-bottom: .9rem !important;
+  align-items: center;
+}
+.page-title { font-size: 1.25rem !important; letter-spacing: -.02em; line-height: 1.2; }
+@media (min-width: 640px) { .page-bar { padding-left: 2rem !important; padding-right: 2rem !important; } }
+main > div > div.flex-1 { padding-top: 1.5rem; }
+@media (min-width: 1024px) {
+  main > div > div.flex-1.p-6, main > div > div.flex-1 { padding-left: 2rem; padding-right: 2rem; }
+}
+/* abas de seção viram controle segmentado */
+.seg-tabs { border-bottom: 0 !important; padding: 1rem 1.5rem 0 !important; gap: .25rem !important; }
+.seg-tabs a { border: 1px solid transparent !important; border-radius: .6rem; padding: .45rem .9rem !important; font-size: .8rem; }
+.seg-tabs a.border-blue-500 {
+  background: rgba(128, 82, 255, .18); border-color: rgba(128, 82, 255, .45) !important; color: #d9ccff !important;
+}
+/* painel lateral fixo nas telas de operação */
+@media (min-width: 1024px) { .op-side { position: sticky; top: 6rem; } }
+/* cartões */
+section.bg-gray-900 { border-radius: 1rem; }
+section.bg-gray-900 > h2:first-child { padding-bottom: .6rem; margin-bottom: .9rem !important; border-bottom: 1px solid #1e1d2c; }
+table thead th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+
+/* formulários em 2 colunas com etapas numeradas */
+.form-2col { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 1.5rem; row-gap: 0; align-content: start; counter-reset: step; }
+.form-2col > section { margin-bottom: 1.25rem; counter-increment: step; }
+.form-2col > section > h2:first-child { display: flex; align-items: center; gap: .6rem; }
+.form-2col > section > h2:first-child::before {
+  content: counter(step); width: 1.4rem; height: 1.4rem; border-radius: 99px;
+  background: linear-gradient(135deg, #8052ff, #ffb829); color: #09080d;
+  font-size: .7rem; font-weight: 700; display: grid; place-items: center; flex: none;
+}
+.form-actions { background: #121119; border: 1px solid #1e1d2c; border-radius: 1rem; padding: 1rem; margin-bottom: 1.5rem; }
+@media (min-width: 1024px) {
+  .form-2col { grid-template-columns: minmax(0, 1fr) 280px; }
+  .form-2col > section { grid-column: 1; }
+  .form-2col > .form-actions {
+    grid-column: 2; grid-row: 1 / span 12; align-self: start; position: sticky; top: 6rem;
+    flex-direction: column; gap: .6rem;
+  }
+  .form-actions > * { flex: none !important; width: 100%; }
+}
+
+/* cards (bots / agendamentos) */
+.sch-card { transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s, border-color .25s; }
+.sch-card:hover { transform: translateY(-3px); border-color: rgba(128, 82, 255, .5); box-shadow: 0 18px 40px -22px rgba(128, 82, 255, .55); }
+
+/* responsividade */
+.seg-tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.seg-tabs::-webkit-scrollbar { display: none; }
+.seg-tabs a { flex: none; }
+@media (max-width: 639px) {
+  .page-bar { position: static; flex-wrap: wrap; gap: .6rem !important; }
+  .page-bar .ml-auto { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .page-bar > a.ml-auto, .page-bar > button.ml-auto { width: auto; }
+  .page-title { font-size: 1.1rem !important; }
+  .seg-tabs { padding: .75rem 1rem 0 !important; }
+  main > div > div.flex-1, form.form-2col { padding-left: 1rem !important; padding-right: 1rem !important; }
+  .overflow-x-auto > table { min-width: 30rem; }
+  .form-actions { position: sticky; bottom: 0; z-index: 20; margin: 0 -1rem; border-radius: 1rem 1rem 0 0; flex-direction: row; background: rgba(18, 17, 25, .96); backdrop-filter: blur(8px); }
+  .fixed.inset-0 > div { max-height: 90vh; overflow-y: auto; }
+}
+@media (max-width: 1023px) {
+  header.lg\:hidden nav { scrollbar-width: none; }
+  header.lg\:hidden nav::-webkit-scrollbar { display: none; }
+}

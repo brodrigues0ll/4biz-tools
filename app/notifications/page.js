@@ -2,12 +2,22 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import PageHeaderBreadcrumb from "../components/PageHeaderBreadcrumb";
 
 const TIPO_CONFIG = {
   sem_tecnico:    { label: "Sem Técnico",        color: "text-yellow-400", bg: "bg-yellow-900/20 border-yellow-800/40" },
   erro_execucao:  { label: "Erro de Execução",   color: "text-red-400",    bg: "bg-red-900/20 border-red-800/40" },
   erro_delegacao: { label: "Erro de Delegação",  color: "text-orange-400", bg: "bg-orange-900/20 border-orange-800/40" },
 };
+
+function KpiCard({ label, value, cls = "text-white" }) {
+  return (
+    <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3">
+      <div className={`text-2xl font-bold ${cls}`}>{value}</div>
+      <div className="text-xs text-gray-400 mt-0.5">{label}</div>
+    </div>
+  );
+}
 
 function formatDate(dateStr) {
   const d = new Date(dateStr);
@@ -56,13 +66,16 @@ export default function NotificationsPage() {
     <div className="flex-1 flex flex-col min-h-0">
 
       {/* Cabeçalho */}
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
         <button onClick={() => router.back()} className="text-gray-500 hover:text-gray-300 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <h1 className="font-semibold text-white text-sm sm:text-base">Notificações do Scheduler</h1>
+        <div className="min-w-0">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Notificações" />
+          <h1 className="page-title font-semibold text-white text-sm sm:text-base">Notificações do Scheduler</h1>
+        </div>
         {unread > 0 && (
           <span className="ml-1 px-2 py-0.5 bg-red-600 text-white text-xs font-bold rounded-full">{unread}</span>
         )}
@@ -77,6 +90,15 @@ export default function NotificationsPage() {
       </div>
 
       <div className="flex-1 p-4 sm:p-6 max-w-3xl mx-auto w-full">
+
+        {!loading && items.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <KpiCard label="Total" value={items.length} />
+            <KpiCard label="Não lidas" value={unread} cls="text-red-400" />
+            <KpiCard label="Erros" value={items.filter((n) => n.tipo === "erro_execucao" || n.tipo === "erro_delegacao").length} cls="text-orange-400" />
+            <KpiCard label="Sem técnico" value={items.filter((n) => n.tipo === "sem_tecnico").length} cls="text-yellow-400" />
+          </div>
+        )}
 
         {loading && (
           <div className="flex items-center justify-center py-16">

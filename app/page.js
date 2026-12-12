@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { idbLoad, idbSave } from "@/lib/idb";
 import { useSession } from "next-auth/react";
+import PageHeaderBreadcrumb from "./components/PageHeaderBreadcrumb";
 
 // ── Template padrão ──────────────────────────────────────────────────────────
 
@@ -652,8 +653,11 @@ export default function Home() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {/* Cabeçalho */}
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
-        <h1 className="font-semibold text-white text-sm sm:text-base">Abrir Chamados</h1>
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
+        <div className="min-w-0">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Abrir Chamados" />
+          <h1 className="page-title font-semibold text-white text-sm sm:text-base">Abrir Chamados</h1>
+        </div>
         <div className="ml-auto flex items-center gap-3">
           {noAuth && (
             <a href="/settings" className="text-xs text-yellow-500 hover:text-yellow-400">
@@ -672,7 +676,7 @@ export default function Home() {
       </div>
 
       {/* Abas */}
-      <div className="border-b border-gray-800 px-4 sm:px-6 flex gap-1 overflow-x-auto">
+      <div className="seg-tabs border-b border-gray-800 px-4 sm:px-6 flex gap-1 overflow-x-auto">
         {[
           { id: "config",   label: "Configuração",                              show: true },
           { id: "template", label: "Avançado",                                  show: canVerAvancado },

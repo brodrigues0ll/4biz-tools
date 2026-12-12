@@ -4,6 +4,23 @@ import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { idbLoad, idbSave } from "@/lib/idb";
+import PageHeaderBreadcrumb from "../components/PageHeaderBreadcrumb";
+
+function kindOfFrequencia(f = "") {
+  if (/anual/i.test(f)) return { label: "Anual", cls: "text-amber-300 bg-amber-400/10 border-amber-400/30" };
+  if (/m[eê]s|mensal/i.test(f)) return { label: "Mensal", cls: "text-pink-300 bg-pink-400/10 border-pink-400/30" };
+  if (/seg|ter|qua|qui|sex|s[áa]b|dom/i.test(f) && !/diariamente/i.test(f)) return { label: "Semanal", cls: "text-sky-300 bg-sky-400/10 border-sky-400/30" };
+  return { label: "Diária", cls: "text-violet-300 bg-violet-400/10 border-violet-400/30" };
+}
+
+function KpiCard({ label, value, cls = "text-white" }) {
+  return (
+    <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3">
+      <div className={`text-2xl font-bold ${cls}`}>{value}</div>
+      <div className="text-xs text-gray-400 mt-0.5">{label}</div>
+    </div>
+  );
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -690,10 +707,13 @@ export default function ScheduleListPage() {
       )}
 
       {/* Cabeçalho */}
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-2 flex-wrap">
-        <h1 className="font-semibold text-white text-sm sm:text-base">
-          Agendamentos
-        </h1>
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-2 flex-wrap">
+        <div className="min-w-0">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Agendamentos" />
+          <h1 className="page-title font-semibold text-white text-sm sm:text-base">
+            Agendamentos
+          </h1>
+        </div>
         <button
           onClick={() => setShowConfig(true)}
           title="Configurar autenticação do agendador"
@@ -839,18 +859,31 @@ export default function ScheduleListPage() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-                {filtered.map((s) => (
+              <>
+              {filterCount === 0 && (
+                <div className="grid grid-cols-3 gap-3 mb-5">
+                  <KpiCard label="Total" value={schedules.length} />
+                  <KpiCard label="Ativos" value={schedules.filter((s) => s.ativo).length} cls="text-green-400" />
+                  <KpiCard label="Pausados" value={schedules.filter((s) => !s.ativo).length} cls="text-gray-400" />
+                </div>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {filtered.map((s) => {
+                  const kind = kindOfFrequencia(descFrequencia(s));
+                  return (
                   <div
                     key={s._id}
-                    className={`bg-gray-900 rounded-xl border flex flex-col transition-opacity ${s.ativo ? "border-gray-800" : "border-gray-800/50 opacity-55"}`}
+                    className={`sch-card bg-gray-900 rounded-xl border flex flex-col transition-opacity ${s.ativo ? "border-gray-800" : "border-gray-800/50 opacity-55"}`}
                   >
                     {/* Indicador de status */}
                     <div
-                      className={`h-1 rounded-t-xl ${s.ativo ? "bg-green-600" : "bg-gray-700"}`}
+                      className={`h-1 rounded-t-xl ${s.ativo ? "bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400" : "bg-gray-700"}`}
                     />
 
                     <div className="p-3 flex-1 flex flex-col gap-2">
+                      <span className={`self-start inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${kind.cls}`}>
+                        {kind.label}
+                      </span>
                       {/* Nome */}
                       <p className="text-xs font-semibold text-white leading-snug line-clamp-2 min-h-10">
                         {s.nome || (
@@ -982,8 +1015,10 @@ export default function ScheduleListPage() {
                       </button>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
+              </>
             )}
           </>
         )}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
+import PageHeaderBreadcrumb from "../components/PageHeaderBreadcrumb";
 
 export default function SettingsLayout({ children }) {
   const pathname = usePathname();
@@ -20,10 +21,11 @@ export default function SettingsLayout({ children }) {
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3">
-        <h1 className="font-semibold text-white text-sm sm:text-base">Configurações</h1>
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3">
+        <PageHeaderBreadcrumb categoria="Automação" titulo="Configurações" />
+        <h1 className="page-title font-semibold text-white text-sm sm:text-base">Configurações</h1>
       </div>
-      <div className="border-b border-gray-800 px-4 sm:px-6 flex gap-1">
+      <div className="seg-tabs border-b border-gray-800 px-4 sm:px-6 flex gap-1">
         {tabs.map(tab => (
           <Link
             key={tab.href}

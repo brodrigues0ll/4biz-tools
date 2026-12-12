@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PageHeaderBreadcrumb from "../components/PageHeaderBreadcrumb";
 
 const SECTIONS = [
   { id: "login",          label: "Login" },
@@ -339,6 +340,7 @@ export default function TutorialPage() {
       {/* Sidebar de navegação */}
       <aside className="lg:w-48 shrink-0 border-b lg:border-b-0 lg:border-r border-gray-800 bg-gray-950">
         <div className="px-4 py-3 border-b border-gray-800">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Tutorial" />
           <h1 className="font-semibold text-white text-sm">Tutorial</h1>
         </div>
         <nav className="flex lg:flex-col gap-1 p-2 overflow-x-auto lg:overflow-x-visible">

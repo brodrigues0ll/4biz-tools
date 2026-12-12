@@ -155,9 +155,12 @@ export default function Sidebar() {
     <>
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex flex-col w-52 shrink-0 border-r border-gray-800 bg-gray-950 sticky top-0 h-screen">
-        <div className="px-5 py-5 border-b border-gray-800">
-          <span className="text-sm font-bold text-white leading-tight block">Automação</span>
-          <span className="text-xs text-gray-500">4Biz · nav.4biz.one</span>
+        <div className="px-5 py-5 border-b border-gray-800 flex items-center gap-2.5">
+          <img src="/logo-mark.svg" alt="" className="w-7 h-7 shrink-0" />
+          <div className="min-w-0">
+            <span className="text-sm font-bold text-white leading-tight block">Automação</span>
+            <span className="text-xs text-gray-500">4Biz · nav.4biz.one</span>
+          </div>
         </div>
         <nav className="flex flex-col gap-1 p-3 flex-1">
           {visibleNav.map(({ href, label, icon }) => {

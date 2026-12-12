@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { idbLoad } from "@/lib/idb";
+import PageHeaderBreadcrumb from "../../../components/PageHeaderBreadcrumb";
 
 // Opções do dropdown "Justificativa" do modal de suspensão do 4Biz
 const JUSTIFICATIVA_OPTIONS = [
@@ -240,13 +241,16 @@ export default function EditBotPage() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
 
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
         <button onClick={() => router.back()} className="text-gray-500 hover:text-gray-300 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <h1 className="font-semibold text-white text-sm sm:text-base">Editar Bot</h1>
+        <div className="min-w-0">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Bots" />
+          <h1 className="page-title font-semibold text-white text-sm sm:text-base">Editar Bot</h1>
+        </div>
         {noAuth && (
           <a href="/settings" className="ml-auto text-xs text-yellow-500 hover:text-yellow-400">
             ⚠ Autenticação não configurada
@@ -254,7 +258,7 @@ export default function EditBotPage() {
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex-1 p-4 sm:p-6 max-w-2xl mx-auto w-full space-y-4 sm:space-y-5">
+      <form onSubmit={handleSubmit} className="form-2col flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full">
 
         {/* Identificação */}
         <section className="bg-gray-900 rounded-xl p-4 border border-gray-800">
@@ -484,10 +488,10 @@ export default function EditBotPage() {
         </section>
 
         {formError && (
-          <p className="text-xs text-red-400 bg-red-900/20 border border-red-800/50 rounded-lg px-3 py-2">{formError}</p>
+          <p className="lg:[grid-column:1] text-xs text-red-400 bg-red-900/20 border border-red-800/50 rounded-lg px-3 py-2 mb-4">{formError}</p>
         )}
 
-        <div className="flex gap-3 pb-6">
+        <div className="form-actions flex gap-3">
           <button type="submit" disabled={saving}
             className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 disabled:text-gray-500 text-white font-semibold rounded-lg transition-colors text-sm">
             {saving ? "Salvando…" : "Salvar Alterações"}

@@ -3,10 +3,27 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import PageHeaderBreadcrumb from "../components/PageHeaderBreadcrumb";
 
 function fmtDate(d) {
   if (!d) return null;
   return new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+}
+
+function kindOf(nome = "") {
+  if (/delega/i.test(nome)) return { label: "Delegação", cls: "text-violet-300 bg-violet-400/10 border-violet-400/30" };
+  if (/suspens|sla/i.test(nome)) return { label: "Suspensão SLA", cls: "text-amber-300 bg-amber-400/10 border-amber-400/30" };
+  if (/monitor/i.test(nome)) return { label: "Monitoramento", cls: "text-sky-300 bg-sky-400/10 border-sky-400/30" };
+  return { label: "Bot", cls: "text-gray-300 bg-gray-400/10 border-gray-400/30" };
+}
+
+function KpiCard({ label, value, cls = "text-white" }) {
+  return (
+    <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-3">
+      <div className={`text-2xl font-bold ${cls}`}>{value}</div>
+      <div className="text-xs text-gray-400 mt-0.5">{label}</div>
+    </div>
+  );
 }
 
 export default function BotsPage() {
@@ -214,8 +231,11 @@ export default function BotsPage() {
       )}
 
       {/* Cabeçalho */}
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-2">
-        <h1 className="font-semibold text-white text-sm sm:text-base">Bots</h1>
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-2">
+        <div className="min-w-0">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Bots" />
+          <h1 className="page-title font-semibold text-white text-sm sm:text-base">Bots</h1>
+        </div>
 
         <button
           onClick={openConfig}
@@ -268,15 +288,27 @@ export default function BotsPage() {
         )}
 
         {!loading && bots.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-            {bots.map((b) => (
+          <>
+            <div className="grid grid-cols-3 gap-3 mb-5">
+              <KpiCard label="Total" value={bots.length} />
+              <KpiCard label="Rodando" value={bots.filter((b) => b.ativo).length} cls="text-green-400" />
+              <KpiCard label="Parados" value={bots.filter((b) => !b.ativo).length} cls="text-gray-400" />
+            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {bots.map((b) => {
+              const kind = kindOf(b.nome || "");
+              return (
               <div
                 key={b._id}
-                className={`bg-gray-900 rounded-xl border flex flex-col transition-opacity ${b.ativo ? "border-gray-800" : "border-gray-800/50 opacity-55"}`}
+                className={`sch-card bg-gray-900 rounded-xl border flex flex-col transition-opacity ${b.ativo ? "border-gray-800" : "border-gray-800/50 opacity-55"}`}
               >
-                <div className={`h-1 rounded-t-xl ${b.ativo ? "bg-blue-600" : "bg-gray-700"}`} />
+                <div className={`h-1 rounded-t-xl ${b.ativo ? "bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400" : "bg-gray-700"}`} />
 
                 <div className="p-3 flex-1 flex flex-col gap-2">
+                  <span className={`self-start inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${kind.cls}`}>
+                    {kind.label}
+                  </span>
+
                   <p className="text-xs font-semibold text-white leading-snug line-clamp-2 min-h-10">
                     {b.nome || <span className="text-gray-500 font-normal italic">Sem nome</span>}
                   </p>
@@ -336,8 +368,10 @@ export default function BotsPage() {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
+          </>
         )}
       </div>
     </div>

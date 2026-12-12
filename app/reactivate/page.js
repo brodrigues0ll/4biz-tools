@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { idbLoad, idbSave } from "@/lib/idb";
+import PageHeaderBreadcrumb from "../components/PageHeaderBreadcrumb";
 
 export default function ReactivatePage() {
   const [session, setSession] = useState("");
@@ -100,8 +101,11 @@ export default function ReactivatePage() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
       {/* Cabeçalho */}
-      <div className="border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
-        <h1 className="font-semibold text-white text-sm sm:text-base">Reativar Chamados</h1>
+      <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3 flex items-center gap-3">
+        <div className="min-w-0">
+          <PageHeaderBreadcrumb categoria="Automação" titulo="Reativar Chamados" />
+          <h1 className="page-title font-semibold text-white text-sm sm:text-base">Reativar Chamados</h1>
+        </div>
         <div className="ml-auto flex items-center gap-3">
           {idbReady && !session && !authToken && (
             <a href="/settings" className="text-xs text-yellow-500 hover:text-yellow-400">⚠ Autenticação não configurada</a>
@@ -113,8 +117,8 @@ export default function ReactivatePage() {
       <div className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-4 sm:space-y-5">
 
         {/* Chamados + resultados */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <section className="bg-gray-900 rounded-xl p-4 border border-gray-800">
+        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 items-start">
+          <section className="op-side bg-gray-900 rounded-xl p-4 border border-gray-800">
             <h2 className="font-semibold text-white mb-1 text-sm">Números dos Chamados</h2>
             <p className="text-xs text-gray-500 mb-3">Um por linha.</p>
             <textarea value={ticketIdsText} onChange={(e) => setTicketIdsText(e.target.value)}
@@ -125,7 +129,7 @@ export default function ReactivatePage() {
             )}
           </section>
 
-          <section className="sm:col-span-2 flex flex-col gap-4">
+          <section className="min-w-0 flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-3">
               <button onClick={handleReactivate} disabled={running}
                 className="px-6 py-2.5 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 disabled:text-gray-500 text-white font-semibold rounded-lg transition-colors text-sm">
