@@ -62,7 +62,7 @@ export default function BackupPage() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="grid sm:grid-cols-2 gap-5 items-start">
       <section className="bg-gray-900 rounded-xl p-5 border border-gray-800">
         <h2 className="font-semibold text-white mb-1 text-sm">Exportar Backup</h2>
         <p className="text-xs text-gray-500 mb-4">Baixa um arquivo JSON com todos os templates e agendamentos cadastrados.</p>

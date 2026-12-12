@@ -114,7 +114,7 @@ export default function ReactivatePage() {
         </div>
       </div>
 
-      <div className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-4 sm:space-y-5">
+      <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-4 sm:space-y-5">
 
         {/* Chamados + resultados */}
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 items-start">

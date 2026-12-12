@@ -377,7 +377,7 @@ export default function OpenTemplatesPage() {
         />
       )}
 
-      <div className="flex-1 p-4 sm:p-6 max-w-4xl mx-auto w-full">
+      <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full">
         <div className="flex items-center gap-3 mb-4">
           {idbReady && !authToken && (
             <a href="/settings/authentication" className="text-xs text-yellow-500 hover:text-yellow-400">

@@ -89,7 +89,7 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      <div className="flex-1 p-4 sm:p-6 max-w-3xl mx-auto w-full">
+      <div className="flex-1 p-4 sm:p-6 max-w-4xl mx-auto w-full">
 
         {!loading && items.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">

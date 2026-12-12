@@ -362,7 +362,7 @@ export default function TutorialPage() {
 
       {/* Conteúdo */}
       <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
-        <div className="max-w-2xl space-y-6">
+        <div className="max-w-3xl space-y-6">
           {CONTENT[active]}
         </div>
       </main>

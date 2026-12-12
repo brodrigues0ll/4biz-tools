@@ -129,10 +129,59 @@ function UserBlock({ user }) {
   );
 }
 
+// Agrupamento da navegação, espelhando files/rework/shared.js (NAV)
+const GROUPS = [
+  ["Operação", ["/", "/close", "/reactivate"]],
+  ["Automação", ["/schedule", "/bots", "/templates"]],
+  ["Sistema", ["/notifications", "/settings", "/tutorial"]],
+];
+
+function NavLink({ href, label, icon, active, showBadge, unreadCount }) {
+  return (
+    <Link
+      href={href}
+      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors border ${
+        active
+          ? "bg-blue-600/20 text-blue-400 border-blue-600/30"
+          : "text-gray-400 hover:text-gray-100 hover:bg-gray-800 border-transparent"
+      }`}
+    >
+      {icon}
+      <span className="flex-1">{label}</span>
+      {showBadge && (
+        <span className="min-w-4 h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold leading-4 text-center">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function NavGroups({ visibleNav, pathname, unreadCount }) {
+  const byHref = Object.fromEntries(visibleNav.map((n) => [n.href, n]));
+  return GROUPS.map(([title, hrefs]) => {
+    const items = hrefs.map((h) => byHref[h]).filter(Boolean);
+    if (!items.length) return null;
+    return (
+      <div key={title}>
+        <p className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-600">{title}</p>
+        {items.map(({ href, label, icon }) => {
+          const active = pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
+          const showBadge = href === "/notifications" && unreadCount > 0;
+          return (
+            <NavLink key={href} href={href} label={label} icon={icon} active={active} showBadge={showBadge} unreadCount={unreadCount} />
+          );
+        })}
+      </div>
+    );
+  });
+}
+
 export default function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const perms   = session?.permissions ?? {};
   const isAdmin = session?.isAdmin ?? false;
@@ -146,6 +195,8 @@ export default function Sidebar() {
     return () => clearInterval(id);
   }, [session]);
 
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
+
   const visibleNav = NAV.filter(({ permKey }) => {
     if (!permKey) return true;
     return isAdmin || perms[permKey]?.acessar;
@@ -154,81 +205,57 @@ export default function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-52 shrink-0 border-r border-gray-800 bg-gray-950 sticky top-0 h-screen">
-        <div className="px-5 py-5 border-b border-gray-800 flex items-center gap-2.5">
-          <img src="/logo-mark.svg" alt="" className="w-7 h-7 shrink-0" />
+      <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-gray-800 bg-gray-950 sticky top-0 h-screen">
+        <Link href="/" className="px-5 py-5 border-b border-gray-800 flex items-center gap-2.5">
+          <img src="/logo-mark.svg" alt="" className="w-9 h-9 shrink-0" />
           <div className="min-w-0">
-            <span className="text-sm font-bold text-white leading-tight block">Automação</span>
-            <span className="text-xs text-gray-500">4Biz · nav.4biz.one</span>
+            <span className="text-sm font-bold text-white leading-tight block">
+              auto<span className="text-blue-500">4</span>biz
+            </span>
+            <span className="text-[10px] text-gray-500">nav.4biz.one</span>
           </div>
-        </div>
-        <nav className="flex flex-col gap-1 p-3 flex-1">
-          {visibleNav.map(({ href, label, icon }) => {
-            const active = pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
-            const showBadge = href === "/notifications" && unreadCount > 0;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-blue-600/20 text-blue-400 border border-blue-600/30"
-                    : "text-gray-400 hover:text-gray-100 hover:bg-gray-800"
-                }`}
-              >
-                {icon}
-                <span className="flex-1">{label}</span>
-                {showBadge && (
-                  <span className="px-1.5 py-0.5 bg-red-600 text-white text-[10px] font-bold rounded-full leading-none">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
+        </Link>
+        <nav className="flex flex-col gap-0.5 p-3 flex-1 overflow-y-auto">
+          <NavGroups visibleNav={visibleNav} pathname={pathname} unreadCount={unreadCount} />
         </nav>
         <UserBlock user={user} />
       </aside>
 
-      {/* Mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-50 flex items-center border-b border-gray-800 bg-gray-950">
-        <div className="px-4 py-3 border-r border-gray-800 shrink-0">
-          <span className="text-sm font-bold text-white">Automação 4Biz</span>
+      {/* Mobile top bar + menu colapsável */}
+      <header className="lg:hidden sticky top-0 z-50 border-b border-gray-800 bg-gray-950/95 backdrop-blur">
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <Link href="/" className="flex items-center gap-2 text-sm font-bold text-white">
+            <img src="/logo-mark.svg" alt="" className="w-7 h-7" />
+            <span>auto<span className="text-blue-500">4</span>biz</span>
+          </Link>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => signOut({ callbackUrl: "/login" })}
+              title="Sair"
+              className="p-2 text-gray-600 hover:text-red-400 transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label="Abrir menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((v) => !v)}
+              className="p-2 rounded-lg border border-gray-800 text-gray-300 hover:bg-gray-800"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <nav className="flex flex-1 overflow-x-auto">
-          {visibleNav.map(({ href, label, icon }) => {
-            const active = pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
-            const showBadge = href === "/notifications" && unreadCount > 0;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`relative shrink-0 flex items-center justify-center gap-2 px-3 py-3 text-xs font-medium transition-colors border-b-2 ${
-                  active
-                    ? "border-blue-500 text-blue-400"
-                    : "border-transparent text-gray-500 hover:text-gray-300"
-                }`}
-              >
-                {icon}
-                <span className="hidden sm:inline">{label}</span>
-                <span className="sm:hidden">{label.split(" ")[0]}</span>
-                {showBadge && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-red-600 rounded-full" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-        {/* Logout mobile */}
-        <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
-          title="Sair"
-          className="px-4 py-3 text-gray-600 hover:text-red-400 transition-colors border-l border-gray-800"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-        </button>
+        {mobileOpen && (
+          <nav className="max-h-[75vh] overflow-y-auto border-t border-gray-800 p-3 pb-4 flex flex-col gap-0.5">
+            <NavGroups visibleNav={visibleNav} pathname={pathname} unreadCount={unreadCount} />
+          </nav>
+        )}
       </header>
     </>
   );

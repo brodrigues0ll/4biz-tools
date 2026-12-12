@@ -306,7 +306,7 @@ export default function ClosePage() {
         </div>
       </div>
 
-      <div className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-4 sm:space-y-5">
+      <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-4 sm:space-y-5">
 
         {/* Causa + Categoria + Base de Conhecimento */}
         <section className="bg-gray-900 rounded-xl p-4 border border-gray-800">

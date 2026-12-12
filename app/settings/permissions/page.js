@@ -60,7 +60,7 @@ export default function PermissionsPage() {
           Nenhum grupo criado ainda.
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="grid md:grid-cols-2 gap-3">
           {groups.map((g) => (
             <div key={g._id} className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-start gap-3">
               <div className="flex-1 min-w-0">

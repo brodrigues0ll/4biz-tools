@@ -881,11 +881,11 @@ export default function ScheduleListPage() {
                     />
 
                     <div className="p-3 flex-1 flex flex-col gap-2">
-                      <span className={`self-start inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${kind.cls}`}>
+                      <span className={`self-start inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${kind.cls}`}>
                         {kind.label}
                       </span>
                       {/* Nome */}
-                      <p className="text-xs font-semibold text-white leading-snug line-clamp-2 min-h-10">
+                      <p className="text-[15px] font-semibold text-white leading-snug line-clamp-2 min-h-10">
                         {s.nome || (
                           <span className="text-gray-500 font-normal italic">
                             Sem nome

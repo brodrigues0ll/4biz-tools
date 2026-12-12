@@ -693,7 +693,7 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full">
+      <div className="flex-1 p-4 sm:p-6 max-w-6xl mx-auto w-full">
 
         {/* ABA: CONFIGURAÇÃO */}
         {activeTab === "config" && (

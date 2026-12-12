@@ -19,6 +19,12 @@ export default function SettingsLayout({ children }) {
     { href: "/settings/permissions",    label: "Permissões",           show: canPermissoes },
   ].filter(t => t.show);
 
+  const maxWidth = {
+    "/settings/authentication": "max-w-3xl",
+    "/settings/backup":         "max-w-4xl",
+    "/settings/permissions":    "max-w-4xl",
+  }[pathname] ?? "max-w-xl";
+
   return (
     <div className="flex-1 flex flex-col min-h-0">
       <div className="page-bar border-b border-gray-800 px-4 sm:px-6 py-3">
@@ -40,7 +46,7 @@ export default function SettingsLayout({ children }) {
           </Link>
         ))}
       </div>
-      <div className="flex-1 p-4 sm:p-6 max-w-xl w-full mx-auto">
+      <div className={`flex-1 p-4 sm:p-6 ${maxWidth} w-full mx-auto`}>
         {children}
       </div>
     </div>
