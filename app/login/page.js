@@ -41,16 +41,39 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-gray-950 text-gray-100 grid lg:grid-cols-2">
 
-        {/* Logo / título */}
-        <div className="text-center mb-8">
-          <h1 className="text-xl font-bold text-white">Automação 4Biz</h1>
-          <p className="text-xs text-gray-500 mt-1">Insira seus cookies de autenticação para continuar</p>
+      {/* painel da marca */}
+      <aside
+        className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden border-r border-gray-800"
+        style={{ background: "radial-gradient(circle at 20% 15%,rgba(128,82,255,.45),transparent 55%),radial-gradient(circle at 85% 90%,rgba(255,184,41,.18),transparent 50%),#09080d" }}
+      >
+        <div className="flex items-center gap-3">
+          <img src="/logo-mark.svg" alt="" className="w-10 h-10" />
+          <span className="text-xl font-bold">auto<span className="text-blue-400">4</span>biz</span>
         </div>
+        <div>
+          <h2 className="text-4xl font-semibold tracking-tight leading-tight">Seus chamados<br />rodam sozinhos.</h2>
+          <ul className="mt-8 space-y-3 text-sm text-gray-300">
+            <li className="flex gap-3"><span className="text-amber-400">●</span>Aberturas recorrentes por localidade</li>
+            <li className="flex gap-3"><span className="text-amber-400">●</span>Bots de delegação, SLA e monitoramento</li>
+            <li className="flex gap-3"><span className="text-amber-400">●</span>Reativação e encerramento em lote</li>
+          </ul>
+        </div>
+        <p className="text-xs text-gray-500">nav.4biz.one</p>
+      </aside>
 
-        <form onSubmit={handleSubmit} className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+      {/* formulário */}
+      <div className="flex items-center justify-center p-6">
+        <div className="w-full max-w-md">
+          <div className="lg:hidden text-center mb-8">
+            <img src="/logo-mark.svg" alt="" className="w-14 h-14 mx-auto mb-3" />
+            <p className="text-xl font-bold">auto<span className="text-blue-500">4</span>biz</p>
+          </div>
+          <h1 className="text-2xl font-semibold tracking-tight">Entrar</h1>
+          <p className="text-sm text-gray-500 mt-1 mb-6">Cole os cookies de autenticação do 4Biz para continuar.</p>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
 
           {/* SESSION */}
           <div>
@@ -122,7 +145,8 @@ export default function LoginPage() {
               </ol>
             </div>
           </details>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   );
